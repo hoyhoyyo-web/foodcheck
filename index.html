@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 알러지 음식일지</title>
+<style>
+  :root{
+    --bg:#F5F7F1;
+    --surface:#FFFFFF;
+    --ink:#26312A;
+    --muted:#6B7568;
+    --sage:#6E8B65;
+    --sage-deep:#4F6B49;
+    --amber:#D6A24C;
+    --clay:#C1584B;
+    --line:#E1E6DA;
+    --line-soft:#EDF0E7;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:520px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--bg);
+    padding-bottom:90px;
+    position:relative;
+  }
+  header.top{
+    padding:28px 20px 18px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  header.top .eyebrow{
+    font-size:12px;
+    letter-spacing:0.12em;
+    color:var(--sage-deep);
+    text-transform:uppercase;
+    font-weight:700;
+    margin:0 0 6px;
+  }
+  header.top h1{
+    font-family:Georgia,"Noto Serif KR",serif;
+    font-size:26px;
+    margin:0 0 4px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  header.top .sub{
+    font-size:13px;
+    color:var(--muted);
+    margin:0;
+  }
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    padding:10px 14px 0;
+    background:var(--bg);
+    position:sticky;
+    top:96px;
+    z-index:19;
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    flex:1;
+    border:none;
+    background:transparent;
+    padding:10px 4px 12px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  nav.tabs button.active{
+    color:var(--sage-deep);
+    border-bottom-color:var(--sage);
+  }
+  main{padding:18px 16px 10px;}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h2{
+    font-family:Georgia,"Noto Serif KR",serif;
+    font-size:17px;
+    margin:0 0 12px;
+    font-weight:600;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+    margin:12px 0 5px;
+  }
+  label:first-of-type{margin-top:0;}
+  input[type=text], input[type=number], input[type=time], input[type=date], textarea, select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    font-size:14px;
+    background:#FAFBF8;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  textarea{resize:vertical; min-height:52px;}
+  input:focus, textarea:focus, select:focus{
+    outline:none;
+    border-color:var(--sage);
+    background:#fff;
+  }
+  .row2{display:flex; gap:10px;}
+  .row2 > div{flex:1;}
+  .tagpreview{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+    min-height:20px;
+  }
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+    background:var(--line-soft);
+    color:var(--sage-deep);
+    border:1px solid var(--line);
+  }
+  .tag.suspected{background:#FBF1DE; color:#9A6E1F; border-color:#EBD5A3;}
+  .tag.confirmed{background:#F7E4E0; color:var(--clay); border-color:#EBC1BA;}
+  .tag button{
+    border:none; background:transparent; cursor:pointer; color:inherit; font-size:13px; padding:0; line-height:1;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:11px 18px;
+    border-radius:9px;
+    border:none;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    background:var(--sage);
+    color:#fff;
+    width:100%;
+    margin-top:14px;
+    transition:background .15s;
+  }
+  .btn:hover{background:var(--sage-deep);}
+  .btn.secondary{
+    background:transparent;
+    color:var(--sage-deep);
+    border:1px solid var(--sage);
+    width:auto;
+    padding:8px 14px;
+    margin-top:0;
+    font-size:13px;
+  }
+  .btn.ghost{
+    background:transparent;
+    color:var(--muted);
+    width:auto;
+    padding:6px 10px;
+    margin-top:0;
+    font-size:12px;
+    font-weight:600;
+  }
+  .btn.danger{background:var(--clay);}
+  .btn.danger:hover{background:#a8483d;}
+  .entry{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 15px;
+    margin-bottom:10px;
+  }
+  .entry-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .entry-food{
+    font-size:15px;
+    font-weight:700;
+  }
+  .entry-meta{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .risk-badge{
+    flex-shrink:0;
+    font-size:11px;
+    font-weight:800;
+    padding:5px 10px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .risk-none{background:var(--line-soft); color:var(--sage-deep);}
+  .risk-caution{background:#FBF1DE; color:#9A6E1F;}
+  .risk-danger{background:#F7E4E0; color:var(--clay);}
+  .risk-unknown{background:#EFEFEF; color:#888;}
+  .entry-tags{
+    display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;
+  }
+  .entry-cal{
+    font-family:Georgia,serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--sage-deep);
+  }
+  .entry-reaction{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed var(--line);
+    font-size:12.5px;
+  }
+  .reaction-sev{
+    font-weight:800;
+    padding:2px 8px;
+    border-radius:12px;
+    font-size:11px;
+    margin-right:6px;
+  }
+  .sev-경미{background:#FBF1DE;color:#9A6E1F;}
+  .sev-중간{background:#F7DCD3;color:#B85A3E;}
+  .sev-심함{background:#F7E4E0;color:var(--clay);}
+  .entry-actions{
+    display:flex; gap:8px; margin-top:10px;
+  }
+  .empty{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+  .empty .big{font-size:32px; margin-bottom:8px;}
+  .filter-row{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    margin-bottom:14px;
+  }
+  .filter-chip{
+    flex-shrink:0;
+    font-size:12px;
+    font-weight:600;
+    padding:7px 13px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .filter-chip.active{
+    background:var(--sage);
+    color:#fff;
+    border-color:var(--sage);
+  }
+  .profile-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:11px 0;
+    border-bottom:1px solid var(--line-soft);
+    gap:10px;
+  }
+  .profile-item:last-child{border-bottom:none;}
+  .profile-name{font-size:13.5px; font-weight:600; flex:1;}
+  .status-select{
+    display:flex;
+    gap:4px;
+    background:var(--line-soft);
+    border-radius:20px;
+    padding:3px;
+  }
+  .status-btn{
+    border:none;
+    background:transparent;
+    font-size:11px;
+    font-weight:700;
+    padding:5px 9px;
+    border-radius:16px;
+    cursor:pointer;
+    color:var(--muted);
+  }
+  .status-btn.on-safe{background:var(--line-soft); color:var(--sage-deep);}
+  .status-btn.on-suspected{background:#FBF1DE; color:#9A6E1F;}
+  .status-btn.on-confirmed{background:#F7E4E0; color:var(--clay);}
+  .insight-bar-row{
+    margin-bottom:12px;
+  }
+  .insight-label{
+    display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;
+  }
+  .insight-label b{font-weight:700;}
+  .insight-track{
+    height:9px; background:var(--line-soft); border-radius:5px; overflow:hidden;
+  }
+  .insight-fill{
+    height:100%; background:linear-gradient(90deg, var(--sage), var(--clay));
+    border-radius:5px;
+  }
+  .note{
+    font-size:12px; color:var(--muted); line-height:1.6; margin-top:6px;
+  }
+  .stat-row{
+    display:flex; gap:10px; margin-bottom:14px;
+  }
+  .stat-box{
+    flex:1;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+  }
+  .stat-box .num{font-family:Georgia,serif; font-size:22px; font-weight:700; color:var(--sage-deep);}
+  .stat-box .lbl{font-size:11px; color:var(--muted); font-weight:600; margin-top:2px;}
+  .custom-add{
+    display:flex; gap:8px; margin-top:14px;
+  }
+  .custom-add input{flex:1;}
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 20px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:600;
+    z-index:100;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(38,49,42,0.45);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index:200;
+  }
+  .modal{
+    background:var(--surface);
+    width:100%; max-width:520px;
+    border-radius:20px 20px 0 0;
+    padding:20px 18px 26px;
+    max-height:85vh;
+    overflow-y:auto;
+  }
+  .modal h3{
+    font-family:Georgia,"Noto Serif KR",serif;
+    margin:0 0 14px; font-size:18px;
+  }
+  .symptom-grid{
+    display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;
+  }
+  .symptom-chip{
+    padding:7px 12px; border-radius:18px; border:1px solid var(--line);
+    background:#FAFBF8; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer;
+  }
+  .symptom-chip.on{
+    background:var(--clay); color:#fff; border-color:var(--clay);
+  }
+  .sev-picker{display:flex; gap:8px; margin-top:6px;}
+  .sev-picker button{
+    flex:1; padding:9px; border-radius:9px; border:1px solid var(--line);
+    background:#FAFBF8; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer;
+  }
+  .sev-picker button.on{background:var(--clay); color:#fff; border-color:var(--clay);}
+  .close-modal{
+    text-align:center; margin-top:16px;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <p class="eyebrow">Food &amp; Allergy Log</p>
+    <h1>내 알러지 음식일지</h1>
+    <p class="sub" id="todaySub">오늘 뭘 먹었는지, 몸이 어떻게 반응했는지 기록해보세요</p>
+  </header>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="log">오늘 기록</button>
+    <button class="tab-btn" data-tab="history">히스토리</button>
+    <button class="tab-btn" data-tab="profile">알러지 프로필</button>
+    <button class="tab-btn" data-tab="insight">인사이트</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ALLERGEN_DICT_DEFAULT = {
+  "우유/유제품": ["우유","치즈","버터","크림","요거트","유제품","라떼","연유","생크림"],
+  "계란": ["계란","달걀","마요네즈","에그"],
+  "밀/글루텐": ["밀가루","빵","면","파스타","라면","글루텐","우동","국수","도넛","와플","팬케이크"],
+  "땅콩": ["땅콩","피넛"],
+  "견과류": ["아몬드","호두","캐슈","피스타치오","잣","헤이즐넛","마카다미아"],
+  "대두": ["두부","콩","된장","간장","두유","콩나물"],
+  "메밀": ["메밀"],
+  "갑각류": ["새우","게","랍스터","가재","킹크랩"],
+  "조개류": ["굴","전복","홍합","바지락","조개","가리비"],
+  "생선": ["고등어","연어","참치","생선","갈치","삼치"],
+  "오징어/문어": ["오징어","문어","낙지"],
+  "돼지고기": ["돼지고기","삼겹살","베이컨","햄","족발","소시지"],
+  "닭고기": ["닭고기","치킨","닭발","닭가슴살"],
+  "쇠고기": ["쇠고기","소고기","스테이크","불고기"],
+  "토마토": ["토마토","케첩","토마토소스"],
+  "복숭아": ["복숭아"],
+  "카페인": ["커피","카페인","에너지드링크","녹차","콜라"],
+  "아황산류": ["와인","건포도","건과일","아황산"],
+  "초콜릿/카카오": ["초콜릿","카카오","코코아"],
+  "매운맛/캡사이신": ["떡볶이","불닭","매운","캡사이신","고추"]
+};
+
+let entries = [];
+let profile = {};
+let customDict = {};
+let currentTab = 'log';
+let historyFilter = 'all';
+let previewTags = [];
+
+function mergedDict(){
+  const d = {};
+  Object.assign(d, ALLERGEN_DICT_DEFAULT);
+  Object.assign(d, customDict);
+  return d;
+}
+
+async function loadAll(){
+  try{
+    const r = await window.storage.get('entries');
+    entries = r ? JSON.parse(r.value) : [];
+  }catch(e){ entries = []; }
+  try{
+    const r = await window.storage.get('allergenProfile');
+    profile = r ? JSON.parse(r.value) : {};
+  }catch(e){ profile = {}; }
+  try{
+    const r = await window.storage.get('customDict');
+    customDict = r ? JSON.parse(r.value) : {};
+  }catch(e){ customDict = {}; }
+}
+
+async function saveEntries(){
+  try{ await window.storage.set('entries', JSON.stringify(entries)); }
+  catch(e){ showToast('저장 실패, 다시 시도해주세요'); }
+}
+async function saveProfile(){
+  try{ await window.storage.set('allergenProfile', JSON.stringify(profile)); }
+  catch(e){ showToast('저장 실패, 다시 시도해주세요'); }
+}
+async function saveCustomDict(){
+  try{ await window.storage.set('customDict', JSON.stringify(customDict)); }
+  catch(e){ showToast('저장 실패, 다시 시도해주세요'); }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function detectTags(text){
+  const dict = mergedDict();
+  const found = [];
+  const lower = text.toLowerCase();
+  for(const [allergen, keywords] of Object.entries(dict)){
+    for(const kw of keywords){
+      if(lower.includes(kw.toLowerCase())){
+        found.push(allergen);
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+function tagStatus(tag){
+  return (profile[tag] && profile[tag].status) || 'unknown';
+}
+
+function computeRisk(tags){
+  if(!tags.length) return {level:'none', label:'해당없음'};
+  let hasConfirmed = false, hasSuspected = false;
+  for(const t of tags){
+    const s = tagStatus(t);
+    if(s === 'confirmed') hasConfirmed = true;
+    if(s === 'suspected') hasSuspected = true;
+  }
+  if(hasConfirmed) return {level:'danger', label:'주의 성분 포함'};
+  if(hasSuspected) return {level:'caution', label:'의심 성분 포함'};
+  return {level:'unknown', label:'추적 중'};
+}
+
+function fmtDate(d){
+  const dt = new Date(d);
+  return `${dt.getMonth()+1}월 ${dt.getDate()}일 ${['일','월','화','수','목','금','토'][dt.getDay()]}요일`;
+}
+function fmtTime(d){
+  const dt = new Date(d);
+  let h = dt.getHours(), m = dt.getMinutes();
+  const ampm = h < 12 ? '오전' : '오후';
+  h = h % 12; if(h===0) h=12;
+  return `${ampm} ${h}:${String(m).padStart(2,'0')}`;
+}
+
+function render(){
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab === currentTab);
+  });
+  const main = document.getElementById('main');
+  if(currentTab === 'log') main.innerHTML = renderLogTab();
+  else if(currentTab === 'history') main.innerHTML = renderHistoryTab();
+  else if(currentTab === 'profile') main.innerHTML = renderProfileTab();
+  else if(currentTab === 'insight') main.innerHTML = renderInsightTab();
+  attachHandlers();
+}
+
+function renderLogTab(){
+  const today = new Date().toDateString();
+  const todays = entries.filter(e => new Date(e.datetime).toDateString() === today)
+                         .sort((a,b)=> new Date(b.datetime)-new Date(a.datetime));
+  const totalCal = todays.reduce((s,e)=> s + (Number(e.calories)||0), 0);
+
+  return `
+    <div class="card">
+      <h2>음식 추가하기</h2>
+      <label>음식 이름</label>
+      <input type="text" id="foodName" placeholder="예) 크림파스타">
+      <label>재료 / 특징 (쉼표로 구분)</label>
+      <textarea id="foodIngredients" placeholder="예) 생크림, 베이컨, 밀가루면, 치즈"></textarea>
+      <div class="tagpreview" id="tagPreview"></div>
+      <div class="row2">
+        <div>
+          <label>칼로리 (kcal, 선택)</label>
+          <input type="number" id="foodCal" placeholder="예) 550" min="0">
+        </div>
+        <div>
+          <label>시간</label>
+          <input type="time" id="foodTime">
+        </div>
+      </div>
+      <button class="btn" id="addEntryBtn">기록 추가</button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="num">${todays.length}</div>
+        <div class="lbl">오늘 기록 수</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">${totalCal || 0}</div>
+        <div class="lbl">오늘 총 칼로리(kcal)</div>
+      </div>
+    </div>
+
+    <h2 style="font-family:Georgia,'Noto Serif KR',serif; font-size:16px; margin:6px 2px 10px;">오늘의 기록</h2>
+    ${todays.length ? todays.map(e=>renderEntryCard(e)).join('') : `
+      <div class="empty"><div class="big">🍽️</div>오늘 기록한 음식이 아직 없어요</div>
+    `}
+  `;
+}
+
+function renderEntryCard(e){
+  const risk = computeRisk(e.tags);
+  const riskClass = 'risk-' + risk.level;
+  return `
+  <div class="entry" data-id="${e.id}">
+    <div class="entry-top">
+      <div>
+        <div class="entry-food">${escapeHtml(e.foodName)}</div>
+        <div class="entry-meta">${fmtDate(e.datetime)} · ${fmtTime(e.datetime)}${e.calories ? ' · <span class="entry-cal">'+e.calories+' kcal</span>' : ''}</div>
+      </div>
+      <span class="risk-badge ${riskClass}">${risk.label}</span>
+    </div>
+    ${e.tags.length ? `<div class="entry-tags">${e.tags.map(t=>tagChip(t)).join('')}</div>` : ''}
+    ${e.reaction ? renderReactionBlock(e.reaction) : ''}
+    <div class="entry-actions">
+      ${!e.reaction ? `<button class="btn secondary" data-action="react" data-id="${e.id}">반응 기록하기</button>` : `<button class="btn secondary" data-action="react" data-id="${e.id}">반응 수정</button>`}
+      <button class="btn ghost" data-action="delete" data-id="${e.id}">삭제</button>
+    </div>
+  </div>`;
+}
+
+function tagChip(tag){
+  const status = tagStatus(tag);
+  const cls = status === 'confirmed' ? 'confirmed' : (status === 'suspected' ? 'suspected' : '');
+  return `<span class="tag ${cls}">${escapeHtml(tag)}</span>`;
+}
+
+function renderReactionBlock(r){
+  const symptoms = r.symptoms && r.symptoms.length ? r.symptoms.join(', ') : '증상 없음';
+  return `
+  <div class="entry-reaction">
+    <span class="reaction-sev sev-${r.severity}">${r.severity}</span>
+    <span>${symptoms}</span>
+    ${r.minutesAfter ? `<span style="color:var(--muted);"> · 섭취 후 약 ${r.minutesAfter}분</span>` : ''}
+    ${r.note ? `<div class="note">${escapeHtml(r.note)}</div>` : ''}
+  </div>`;
+}
+
+function renderHistoryTab(){
+  const dict = mergedDict();
+  const allTags = Object.keys(dict);
+  let filtered = entries.slice().sort((a,b)=> new Date(b.datetime)-new Date(a.datetime));
+  if(historyFilter === 'reaction'){
+    filtered = filtered.filter(e => e.reaction && e.reaction.severity !== '없음');
+  }else if(historyFilter !== 'all'){
+    filtered = filtered.filter(e => e.tags.includes(historyFilter));
+  }
+
+  const chips = ['all','reaction', ...allTags];
+  const chipLabel = c => c === 'all' ? '전체' : (c === 'reaction' ? '반응 있음' : c);
+
+  return `
+    <div class="filter-row">
+      ${chips.map(c => `<button class="filter-chip ${historyFilter===c?'active':''}" data-filter="${c}">${chipLabel(c)}</button>`).join('')}
+    </div>
+    ${filtered.length ? filtered.map(e=>renderEntryCard(e)).join('') : `<div class="empty"><div class="big">📋</div>해당하는 기록이 없어요</div>`}
+  `;
+}
+
+function renderProfileTab(){
+  const dict = mergedDict();
+  const statuses = [
+    {key:'safe', label:'영향없음'},
+    {key:'suspected', label:'의심'},
+    {key:'confirmed', label:'확인됨'}
+  ];
+  return `
+    <div class="card">
+      <h2>알러지 성분 프로필</h2>
+      <div class="note" style="margin-bottom:8px;">성분별 상태를 지정하면 기록마다 위험도가 자동으로 표시돼요. 확실하지 않으면 '의심'으로 먼저 설정해두고, 병원에서 확인되면 '확인됨'으로 바꿔주세요.</div>
+      ${Object.keys(dict).map(tag => {
+        const cur = tagStatus(tag);
+        return `
+        <div class="profile-item">
+          <div class="profile-name">${escapeHtml(tag)}</div>
+          <div class="status-select">
+            ${statuses.map(s => `<button class="status-btn ${cur===s.key?'on-'+s.key:''}" data-tag="${escapeAttr(tag)}" data-status="${s.key}">${s.label}</button>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="custom-add">
+        <input type="text" id="customTagName" placeholder="새 성분 이름 (예: 참깨)">
+        <button class="btn secondary" id="addCustomTagBtn">추가</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderInsightTab(){
+  const dict = mergedDict();
+  const stats = {};
+  for(const tag of Object.keys(dict)) stats[tag] = {total:0, reaction:0};
+
+  entries.forEach(e => {
+    e.tags.forEach(t => {
+      if(!stats[t]) stats[t] = {total:0, reaction:0};
+      stats[t].total++;
+      if(e.reaction && e.reaction.severity && e.reaction.severity !== '없음') stats[t].reaction++;
+    });
+  });
+
+  const rows = Object.entries(stats)
+    .filter(([tag, s]) => s.total >= 1)
+    .map(([tag, s]) => ({tag, ...s, rate: s.total ? Math.round((s.reaction/s.total)*100) : 0}))
+    .sort((a,b)=> b.rate - a.rate || b.total - a.total);
+
+  const withReactionData = rows.filter(r => r.total >= 2);
+  const totalEntries = entries.length;
+  const reactionEntries = entries.filter(e => e.reaction && e.reaction.severity !== '없음').length;
+
+  return `
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="num">${totalEntries}</div>
+        <div class="lbl">총 기록</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">${reactionEntries}</div>
+        <div class="lbl">반응 있었던 기록</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>성분별 반응 동반율</h2>
+      <div class="note" style="margin-bottom:14px;">해당 성분이 들어간 음식을 먹었을 때, 반응이 함께 기록된 비율이에요. 최소 2회 이상 섭취한 성분만 표시돼요. 패턴 파악용 참고자료이며, 정확한 진단은 알러지 전문의와 상담하시는 걸 권해요.</div>
+      ${withReactionData.length ? withReactionData.map(r => `
+        <div class="insight-bar-row">
+          <div class="insight-label"><span>${escapeHtml(r.tag)}</span><b>${r.rate}% (${r.reaction}/${r.total}회)</b></div>
+          <div class="insight-track"><div class="insight-fill" style="width:${r.rate}%;"></div></div>
+        </div>
+      `).join('') : `<div class="empty"><div class="big">📊</div>아직 데이터가 부족해요<br>기록이 쌓이면 패턴이 여기 나타나요</div>`}
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = s || '';
+  return div.innerHTML;
+}
+function escapeAttr(s){
+  return (s||'').replace(/"/g,'&quot;');
+}
+
+function attachHandlers(){
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.onclick = () => { currentTab = b.dataset.tab; render(); };
+  });
+
+  const ingr = document.getElementById('foodIngredients');
+  const fname = document.getElementById('foodName');
+  const preview = document.getElementById('tagPreview');
+  function updatePreview(){
+    if(!ingr || !preview) return;
+    const text = (fname.value||'') + ' ' + (ingr.value||'');
+    previewTags = detectTags(text);
+    preview.innerHTML = previewTags.length
+      ? previewTags.map(t=>tagChip(t)).join('')
+      : '<span style="font-size:12px;color:var(--muted);">재료를 입력하면 알러지 성분이 자동으로 감지돼요</span>';
+  }
+  if(ingr){
+    ingr.addEventListener('input', updatePreview);
+    fname.addEventListener('input', updatePreview);
+    updatePreview();
+    const timeInput = document.getElementById('foodTime');
+    if(timeInput){
+      const now = new Date();
+      timeInput.value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+  }
+
+  const addBtn = document.getElementById('addEntryBtn');
+  if(addBtn){
+    addBtn.onclick = async () => {
+      const name = fname.value.trim();
+      if(!name){ showToast('음식 이름을 입력해주세요'); return; }
+      const timeVal = document.getElementById('foodTime').value;
+      const now = new Date();
+      if(timeVal){
+        const [h,m] = timeVal.split(':');
+        now.setHours(Number(h), Number(m), 0, 0);
+      }
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+        foodName: name,
+        ingredients: ingr.value.trim(),
+        tags: detectTags(name + ' ' + ingr.value),
+        calories: document.getElementById('foodCal').value ? Number(document.getElementById('foodCal').value) : null,
+        datetime: now.toISOString(),
+        reaction: null
+      };
+      entries.push(entry);
+      await saveEntries();
+      showToast('기록했어요');
+      render();
+    };
+  }
+
+  document.querySelectorAll('[data-filter]').forEach(b=>{
+    b.onclick = () => { historyFilter = b.dataset.filter; render(); };
+  });
+
+  document.querySelectorAll('[data-action="delete"]').forEach(b=>{
+    b.onclick = async () => {
+      const id = b.dataset.id;
+      entries = entries.filter(e => e.id !== id);
+      await saveEntries();
+      showToast('삭제했어요');
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-action="react"]').forEach(b=>{
+    b.onclick = () => openReactionModal(b.dataset.id);
+  });
+
+  document.querySelectorAll('[data-tag][data-status]').forEach(b=>{
+    b.onclick = async () => {
+      const tag = b.dataset.tag;
+      const status = b.dataset.status;
+      const cur = tagStatus(tag);
+      profile[tag] = { status: cur === status ? 'unknown' : status };
+      await saveProfile();
+      render();
+    };
+  });
+
+  const addCustomBtn = document.getElementById('addCustomTagBtn');
+  if(addCustomBtn){
+    addCustomBtn.onclick = async () => {
+      const input = document.getElementById('customTagName');
+      const name = input.value.trim();
+      if(!name){ return; }
+      customDict[name] = [name];
+      await saveCustomDict();
+      input.value = '';
+      showToast(`'${name}' 성분을 추가했어요`);
+      render();
+    };
+  }
+}
+
+function openReactionModal(entryId){
+  const entry = entries.find(e => e.id === entryId);
+  if(!entry) return;
+  const SYMPTOMS = ["두드러기","가려움증","붓기","소화불량","두통","피로감","호흡곤란","콧물/코막힘","눈 가려움","복통","설사"];
+  const existing = entry.reaction || {severity:'없음', symptoms:[], note:'', minutesAfter:''};
+  let selSymptoms = new Set(existing.symptoms || []);
+  let selSeverity = existing.severity || '없음';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>${escapeHtml(entry.foodName)} · 반응 기록</h3>
+      <label>심각도</label>
+      <div class="sev-picker" id="sevPicker">
+        ${['없음','경미','중간','심함'].map(s => `<button data-sev="${s}" class="${selSeverity===s?'on':''}">${s}</button>`).join('')}
+      </div>
+      <label>증상 (여러 개 선택 가능)</label>
+      <div class="symptom-grid" id="symptomGrid">
+        ${SYMPTOMS.map(s => `<span class="symptom-chip ${selSymptoms.has(s)?'on':''}" data-symptom="${s}">${s}</span>`).join('')}
+      </div>
+      <label>섭취 후 경과 시간 (분, 선택)</label>
+      <input type="number" id="minutesAfter" value="${existing.minutesAfter||''}" placeholder="예) 30">
+      <label>메모</label>
+      <textarea id="reactionNote" placeholder="특이사항이 있으면 적어주세요">${escapeHtml(existing.note||'')}</textarea>
+      <button class="btn" id="saveReactionBtn">저장</button>
+      <div class="close-modal"><button class="btn ghost" id="closeModalBtn">닫기</button></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelectorAll('[data-sev]').forEach(b=>{
+    b.onclick = () => {
+      selSeverity = b.dataset.sev;
+      overlay.querySelectorAll('[data-sev]').forEach(x=>x.classList.toggle('on', x.dataset.sev===selSeverity));
+    };
+  });
+  overlay.querySelectorAll('[data-symptom]').forEach(b=>{
+    b.onclick = () => {
+      const s = b.dataset.symptom;
+      if(selSymptoms.has(s)) selSymptoms.delete(s); else selSymptoms.add(s);
+      b.classList.toggle('on');
+    };
+  });
+  overlay.querySelector('#closeModalBtn').onclick = () => overlay.remove();
+  overlay.querySelector('#saveReactionBtn').onclick = async () => {
+    entry.reaction = {
+      severity: selSeverity,
+      symptoms: Array.from(selSymptoms),
+      note: overlay.querySelector('#reactionNote').value.trim(),
+      minutesAfter: overlay.querySelector('#minutesAfter').value || null
+    };
+    await saveEntries();
+    overlay.remove();
+    showToast('반응을 기록했어요');
+    render();
+  };
+}
+
+(async function init(){
+  await loadAll();
+  document.getElementById('todaySub').textContent = fmtDate(new Date());
+  render();
+})();
+</script>
+</body>
+</html>
